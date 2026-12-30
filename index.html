@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Robi Studio</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+}}
+</script>
+</head>
+<body>
+<header id="top">
+  <button id="fileBtn">FILE ▾</button>
+  <nav id="tabs">
+    <button class="tab on" data-tab="home">HOME</button>
+    <button class="tab" data-tab="model">MODEL</button>
+    <button class="tab" data-tab="avatar">AVATAR</button>
+    <button class="tab" data-tab="test">TEST</button>
+  </nav>
+  <button data-drawer="explorer">Explorer</button>
+  <button data-drawer="props">Properties</button>
+  <div id="fileMenu" hidden>
+    <button data-act="publish">Publish to Roblox...</button>
+    <button data-act="import">Import 3D Blender Model (.glb/.obj)</button>
+    <button data-act="download">Download .rbxlx</button>
+  </div>
+</header>
+
+<div id="ribbon">
+  <div class="page" data-page="home">
+    <button class="tool on" data-tool="select">Select</button>
+    <button class="tool" data-tool="translate">Move</button>
+    <button class="tool" data-tool="scale">Scale</button>
+    <button class="tool" data-tool="rotate">Rotate</button>
+    <select id="partType"><option value="">+ Part</option><option>Block</option><option>Ball</option><option>Cylinder</option><option>Wedge</option></select>
+    <label>Snap <select id="snap"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="4">4</option><option value="0">Off</option></select></label>
+    <button data-act="import">Import 3D</button>
+    <select id="material"></select>
+    <label class="pill">Color <input type="color" id="color" value="#a3a2a5"></label>
+    <button id="anchor">Anchor</button>
+    <button id="collide">CanCollide</button>
+    <button class="play">▶ Play</button>
+  </div>
+  <div class="page" data-page="model" hidden>
+    <button data-act="import">Import 3D</button>
+    <button id="wire">Wireframe</button>
+    <button data-act="duplicate">Duplicate</button>
+    <button data-act="delete">Delete</button>
+    <button data-act="focus">Focus</button>
+  </div>
+  <div class="page" data-page="avatar" hidden>
+    <button data-act="dummy">Add Dummy</button>
+    <button data-act="spawn">Add SpawnLocation</button>
+  </div>
+  <div class="page" data-page="test" hidden>
+    <button class="play">▶ Play</button>
+    <span class="hint">Play drops unanchored parts. Stop restores them.</span>
+  </div>
+</div>
+
+<main id="viewport">
+  <div class="stick" id="stickMove"><i></i></div>
+  <div class="stick" id="stickLook"><i></i></div>
+
+  <aside id="explorer" class="drawer">
+    <h3>Explorer <button class="close">✕</button></h3>
+    <input id="search" placeholder="Search">
+    <div class="row">
+      <button data-act="insert">+ Insert</button>
+      <button data-act="duplicate">Duplicate</button>
+      <button data-act="rename">Rename</button>
+      <button data-act="delete">Delete</button>
+    </div>
+    <div id="tree"></div>
+  </aside>
+
+  <aside id="props" class="drawer">
+    <h3>Properties <button class="close">✕</button></h3>
+    <div id="propBody"></div>
+  </aside>
+</main>
+
+<footer id="status"><span id="msg">Ready</span><span id="stats"></span></footer>
+
+<input type="file" id="fileInput" multiple accept=".glb,.gltf,.obj,.bin,.png,.jpg,.jpeg,.webp" hidden>
+
+<dialog id="publishDlg">
+  <h3>Publish to Roblox</h3>
+  <p class="warn">This <b>replaces the whole place</b> with this scene. Use a new or test place.</p>
+  <label>Open Cloud API Key
+    <span class="row"><input id="apiKey" type="password" autocomplete="new-password" spellcheck="false">
+    <button id="showKey">Show</button><button id="clearKey">Clear</button></span>
+  </label>
+  <small>Needs <code>universe-places:write</code>. Publishing live may also need <code>universe:publish</code>. The key stays in memory only.</small>
+  <label>Universe ID <input id="universeId" inputmode="numeric"></label>
+  <label>Place ID <input id="placeId" inputmode="numeric"></label>
+  <label>CORS Proxy URL <input id="proxyUrl" placeholder="https://your-worker.workers.dev"></label>
+  <label>Version Type <select id="versionType"><option>Saved</option><option>Published</option></select></label>
+  <pre id="log"></pre>
+  <div class="row end"><button id="closeDlg">Close</button><button id="doPublish" class="primary">Upload</button></div>
+</dialog>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
