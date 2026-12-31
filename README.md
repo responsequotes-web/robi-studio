@@ -17,6 +17,9 @@ Every push to `main` builds `RobiStudio.apk` (Actions tab) and attaches it to a 
 
 **Publishing replaces the whole place.**
 
+## Toolbox
+Searches Roblox's official Creator Store through your proxy. Your API key needs `creator-store-product:read`. Audio can be added as a `Sound`. Models, meshes and decals can't be inserted yet; use Copy ID or open them on Roblox.
+
 ## Limits
 - Imported geometry is not uploaded. Upload the model to Roblox, then paste its asset ID into `MeshId`, or the MeshPart is invisible.
 - Play is simple box gravity, not Roblox physics.

@@ -30,7 +30,7 @@ function cframe(position, q) {
 }
 
 /** parts: objects shaped like {position, quaternion, scale, userData, material} */
-export function serialize(parts) {
+export function serialize(parts, sounds = []) {
   let ref = 0;
   const item = (cls, props, children = '') =>
     `<Item class="${cls}" referent="RBX${ref++}"><Properties>${props}</Properties>${children}</Item>`;
@@ -58,8 +58,10 @@ export function serialize(parts) {
   };
 
   const workspace = parts.filter((p) => !p.userData.parentId).map(part).join('');
+  const audio = sounds.map((s) => item('Sound', str('Name', s.name) + content('SoundId', assetUrl(s.assetId)))).join('');
   return '<roblox version="4">'
     + item('Workspace', str('Name', 'Workspace'), workspace)
+    + item('SoundService', str('Name', 'SoundService'), audio)
     + item('Lighting', str('Name', 'Lighting'))
     + item('StarterGui', str('Name', 'StarterGui'))
     + '</roblox>';

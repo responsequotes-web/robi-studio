@@ -1,5 +1,6 @@
 import { MATERIALS } from './studio.js';
 import { importModel, triCount } from './meshLoader.js';
+import { initToolbox } from './toolbox.js';
 import { serialize, publish, assetUrl } from './publish.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,7 +15,7 @@ const short = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.roun
 export function initUI(studio) {
   const say = (t) => { $('#msg').textContent = t; };
   const sel = () => studio.selected;
-  const closeMenu = () => { $('#fileMenu').hidden = true; };
+  const closeMenu = () => { $$('.menu').forEach((m) => { m.hidden = true; }); };
 
   // --- tree ---
   function renderTree() {
@@ -38,8 +39,12 @@ export function initUI(studio) {
     row('▾ Workspace', 0);
     row('Camera', 1);
     walk(null, 1);
-    row('Lighting', 0);
-    row('StarterGui', 0);
+    for (const service of ['Players', 'Lighting', 'MaterialService', 'ReplicatedFirst', 'ReplicatedStorage',
+      'ServerScriptService', 'ServerStorage', 'StarterGui', 'StarterPack', 'StarterPlayer', 'Teams',
+      'SoundService', 'TextChatService']) {
+      row(service, 0);
+      if (service === 'SoundService') studio.sounds.forEach((s) => row(s.name, 1, null, 'Sound'));
+    }
     $('#tree').replaceChildren(...rows);
   }
 
@@ -170,8 +175,11 @@ export function initUI(studio) {
   // --- drawers: one at a time on narrow screens ---
   $$('[data-drawer]').forEach((b) => b.onclick = () => {
     const d = $('#' + b.dataset.drawer);
+    // Explorer and Properties share the right side
+    const other = { explorer: '#props', props: '#explorer' }[b.dataset.drawer];
+    if (other) $(other).classList.remove('open');
     const open = !d.classList.contains('open');
-    if (innerWidth < 700) $$('.drawer').forEach((x) => x.classList.remove('open'));
+    if (innerWidth < 900) $$('.drawer').forEach((x) => x.classList.remove('open'));
     d.classList.toggle('open', open);
   });
   $$('.close').forEach((b) => b.onclick = () => b.closest('.drawer').classList.remove('open'));
@@ -197,12 +205,17 @@ export function initUI(studio) {
   // Play mode moves parts, so never export mid-simulation
   const sceneXml = () => {
     if (studio.playing) $('.play').click();
-    return serialize(studio.parts);
+    return serialize(studio.parts, studio.sounds);
   };
   const missingIds = () => studio.parts.filter((p) => p.userData.cls === 'MeshPart' && !p.userData.meshId).length;
 
   const actions = {
     publish() { $('#publishDlg').showModal(); },
+    home() { if (confirm('Close this place? Unsaved work is lost.')) $('#home').hidden = false; },
+    fullscreen() {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen?.();
+    },
     import() { $('#fileInput').click(); },
     download() {
       if (window.Android) return window.Android.save('RobiStudio.rbxlx', sceneXml()); // APK
@@ -225,7 +238,23 @@ export function initUI(studio) {
     },
   };
   $$('[data-act]').forEach((b) => b.onclick = () => { closeMenu(); actions[b.dataset.act](); });
-  $('#fileBtn').onclick = () => { $('#fileMenu').hidden = !$('#fileMenu').hidden; };
+  $$('[data-menu]').forEach((b) => b.onclick = () => {
+    const menu = $('#' + b.dataset.menu);
+    const open = menu.hidden;
+    closeMenu();
+    menu.hidden = !open;
+  });
+  $$('[data-new]').forEach((b) => b.onclick = () => {
+    studio.newPlace(b.dataset.new);
+    $('#home').hidden = true;
+  });
+  $('#resolution').onchange = (e) => studio.setResolution(+e.target.value);
+  for (const [id, dir] of [['#up', 1], ['#down', -1]]) {
+    $(id).onpointerdown = (e) => { e.target.setPointerCapture(e.pointerId); studio.setLift(dir); };
+    $(id).onpointerup = $(id).onpointercancel = () => studio.setLift(0);
+  }
+  if (innerWidth >= 900) $$('#toolbox,#explorer').forEach((d) => d.classList.add('open'));
+  initToolbox(studio, say);
   $('#viewport').addEventListener('pointerdown', closeMenu);
 
   addEventListener('keydown', (e) => {

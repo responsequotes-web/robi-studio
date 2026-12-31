@@ -39,6 +39,7 @@ export function createStudio({ renderer, scene, camera }) {
   const parts = [];
   const listeners = [];
   const emit = (type) => listeners.forEach((fn) => fn(type));
+  let lift = 0;
   let nextId = 1, selected = null, tool = 'select', playing = null, wire = false;
 
   const orbit = new OrbitControls(camera, dom);
@@ -248,6 +249,8 @@ export function createStudio({ renderer, scene, camera }) {
       spherical.phi = THREE.MathUtils.clamp(spherical.phi - lookStick.y * 1.5 * dt, 0.05, Math.PI - 0.05);
       camera.position.copy(orbit.target).add(offset.setFromSpherical(spherical));
     }
+    const rise = lift + (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0);
+    if (rise) { camera.position.y += rise * 20 * dt; orbit.target.y += rise * 20 * dt; }
     orbit.update();
   }
 
@@ -281,7 +284,23 @@ export function createStudio({ renderer, scene, camera }) {
   }
 
   const api = {
-    parts, snap: 1,
+    parts, sounds: [], snap: 1,
+    setLift(v) { lift = v; },
+    setResolution(f) { renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5) * f); },
+    addSound(name, assetId) { api.sounds.push({ name, assetId }); emit('tree'); },
+    newPlace(template) {
+      if (playing) api.togglePlay();
+      select(null);
+      for (const m of parts.splice(1)) { scene.remove(m); disposeObject(m, parts); }
+      api.sounds.length = 0;
+      if (template === 'baseplate') addPart('Block', { name: 'Part', size: [4, 2, 2], position: [0, 1, 0] });
+      if (template === 'obby') {
+        addPart('Block', { name: 'SpawnLocation', size: [6, 1, 6], position: [0, 0.5, 0] }).userData.cls = 'SpawnLocation';
+        ['#c4281c', '#f5cd30', '#4b974b', '#0d69ac'].forEach((color, i) =>
+          addPart('Block', { name: 'Jump' + (i + 1), size: [4, 1, 4], position: [0, 2 + i * 2, -10 - i * 8], color }));
+      }
+      emit('tree');
+    },
     get selected() { return selected; },
     get playing() { return !!playing; },
     on: (fn) => listeners.push(fn),

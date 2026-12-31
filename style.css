@@ -51,3 +51,39 @@ dialog .row input{flex:1;min-width:0}
 small{color:#999}
 .warn{color:#ffc14d;margin-top:6px}
 pre{background:#111;border-radius:8px;padding:8px;min-height:48px;white-space:pre-wrap;word-break:break-word;font-size:11px}
+
+/* Studio layout */
+:root{--accent:#335fff}
+button.on,.primary{background:var(--accent)}
+.brand{align-self:center;padding:0 6px;color:#00a2ff;white-space:nowrap}
+#top button{background:transparent;min-height:36px;border-radius:8px}
+#top .tab.on{background:#2a2d30}
+.menu{position:fixed;top:46px;left:4px;z-index:20;background:#1f2022;border:1px solid #333;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px #0009}
+.menu button{background:none;text-align:left}
+.page button,.page select,.page .pill{background:#232427}
+.page button.on{background:var(--accent)}
+#toolbox{left:0;transform:translateX(-100%)}
+#toolbox.open{transform:none}
+#explorer{left:auto;right:0;transform:translateX(100%)}
+#explorer.open{transform:none}
+#toolbox input{flex:1;min-width:0}
+#tbResults{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.asset{background:#2a2d30;border-radius:8px;padding:6px;overflow:hidden}
+.asset img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#18191b}
+.asset p{font-size:11px;color:#8ab4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset small{display:block}
+.asset button{width:100%;min-height:30px;margin-top:4px;font-size:11px}
+#fly{position:absolute;right:14px;bottom:124px;display:none;flex-direction:column;gap:6px;z-index:5}
+#fly button{width:40px;border-radius:50%;background:#0007;touch-action:none;user-select:none}
+@media (pointer:coarse){#fly{display:flex}}
+#home{position:fixed;inset:0;z-index:30;background:#1b1c1f;display:flex;flex-direction:column;padding:10px;gap:10px;overflow:auto}
+#home .cols{display:flex;gap:14px;flex-wrap:wrap}
+#home nav{display:flex;flex-direction:column;gap:6px;min-width:160px}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cards button{width:140px;height:160px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:10px;background:#232427}
+.cards i{align-self:center;margin-top:40px;font-size:28px;color:#555a66;font-style:normal}
+/* keep touch controls clear of docked panels */
+@media (min-width:900px){
+  #viewport:has(#toolbox.open) #stickMove{left:304px}
+  #viewport:has(#explorer.open,#props.open) #stickLook,#viewport:has(#explorer.open,#props.open) #fly{right:304px}
+}
