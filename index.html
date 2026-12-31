@@ -36,9 +36,11 @@
     <button class="tab" data-tab="avatar">Avatar</button>
     <button class="tab" data-tab="test">Test</button>
   </nav>
+  <span id="placeName">Baseplate - Robi Studio</span>
   <button data-drawer="toolbox">Toolbox</button>
   <button data-drawer="explorer">Explorer</button>
   <button data-drawer="props">Properties</button>
+  <button id="outputBtn">Output</button>
 </header>
 <div id="fileMenu" class="menu" hidden>
   <button data-act="home">New / Close Place</button>
@@ -63,9 +65,12 @@
     <button class="tool" data-tool="translate">Move</button>
     <button class="tool" data-tool="scale">Scale</button>
     <button class="tool" data-tool="rotate">Rotate</button>
-    <select id="partType"><option value="">+ Part</option><option>Block</option><option>Ball</option><option>Cylinder</option><option>Wedge</option></select>
-    <label>Snap <select id="snap"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="4">4</option><option value="0">Off</option></select></label>
+    <span class="sep"></span>
+    <select id="partType"><option value="">Part ▾</option><option>Block</option><option>Ball</option><option>Cylinder</option><option>Wedge</option></select>
+    <span class="sep"></span>
+    <label class="pill">Studs <select id="snap"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="4">4</option><option value="0">Off</option></select></label>
     <button data-act="import">Import 3D</button>
+    <span class="sep"></span>
     <select id="material"></select>
     <label class="pill">Color <input type="color" id="color" value="#a3a2a5"></label>
     <button id="anchor">Anchor</button>
@@ -126,6 +131,7 @@
   </aside>
 </main>
 
+<div id="output" hidden><h3>Output</h3><div id="outputLog"></div></div>
 <footer id="status"><span id="msg">Ready</span><span id="stats"></span></footer>
 
 <input type="file" id="fileInput" multiple accept=".glb,.gltf,.obj,.bin,.png,.jpg,.jpeg,.webp" hidden>
@@ -146,6 +152,7 @@
   <div class="row end"><button id="closeDlg">Close</button><button id="doPublish" class="primary">Upload</button></div>
 </dialog>
 
+<script type="module" src="src/skin.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

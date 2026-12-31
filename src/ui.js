@@ -13,7 +13,13 @@ const el = (tag, props = {}, ...kids) => {
 const short = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n)));
 
 export function initUI(studio) {
-  const say = (t) => { $('#msg').textContent = t; };
+  const say = (t) => {
+    $('#msg').textContent = t;
+    const time = new Date().toTimeString().slice(0, 8);
+    $('#outputLog').append(el('div', { textContent: `${time}  ${t}` }));
+    $('#output').scrollTop = $('#output').scrollHeight;
+  };
+  const closed = new Set(); // collapsed Explorer rows
   const sel = () => studio.selected;
   const closeMenu = () => { $$('.menu').forEach((m) => { m.hidden = true; }); };
 
@@ -21,29 +27,42 @@ export function initUI(studio) {
   function renderTree() {
     const query = $('#search').value.toLowerCase();
     const rows = [];
-    const row = (label, depth, mesh, badge) => {
+    const row = (label, depth, mesh, badge, { kind = label, key, open } = {}) => {
       if (query && !label.toLowerCase().includes(query)) return;
-      const b = el('button', { className: 'node' + (mesh && mesh === sel() ? ' sel' : ''), textContent: label });
-      b.style.paddingLeft = 8 + depth * 14 + 'px';
+      const arrow = el('span', { className: 'arrow', textContent: key === undefined ? '' : open ? '▾' : '▸' });
+      const b = el('button', { className: 'node' + (mesh && mesh === sel() ? ' sel' : '') },
+        arrow, el('i', { className: 'ico ' + kind }), label);
+      b.style.paddingLeft = 4 + depth * 14 + 'px';
       if (badge) b.append(el('span', { className: 'badge', textContent: badge }));
+      if (key !== undefined) arrow.onclick = (e) => {
+        e.stopPropagation();
+        closed[closed.has(key) ? 'delete' : 'add'](key);
+        renderTree();
+      };
       if (mesh) b.onclick = () => studio.select(mesh);
       rows.push(b);
     };
+    const isOpen = (key) => !!query || !closed.has(key);
     const walk = (parentId, depth) => studio.parts
       .filter((p) => p.userData.parentId === parentId)
       .forEach((p) => {
         const d = p.userData;
-        row(d.name, depth, p, d.cls === 'MeshPart' ? `${short(triCount(p.geometry))} tris` : '');
-        walk(d.id, depth + 1);
+        const parent = studio.parts.some((c) => c.userData.parentId === d.id);
+        row(d.name, depth, p, d.cls === 'MeshPart' ? `${short(triCount(p.geometry))} tris` : '',
+          { kind: d.cls, key: parent ? d.id : undefined, open: isOpen(d.id) });
+        if (isOpen(d.id)) walk(d.id, depth + 1);
       });
-    row('▾ Workspace', 0);
-    row('Camera', 1);
-    walk(null, 1);
+    row('Workspace', 0, null, '', { key: 'Workspace', open: isOpen('Workspace') });
+    if (isOpen('Workspace')) {
+      row('Camera', 1);
+      walk(null, 1);
+    }
     for (const service of ['Players', 'Lighting', 'MaterialService', 'ReplicatedFirst', 'ReplicatedStorage',
       'ServerScriptService', 'ServerStorage', 'StarterGui', 'StarterPack', 'StarterPlayer', 'Teams',
       'SoundService', 'TextChatService']) {
-      row(service, 0);
-      if (service === 'SoundService') studio.sounds.forEach((s) => row(s.name, 1, null, 'Sound'));
+      const hasKids = service === 'SoundService' && studio.sounds.length;
+      row(service, 0, null, '', hasKids ? { key: service, open: isOpen(service) } : {});
+      if (hasKids && isOpen(service)) studio.sounds.forEach((s) => row(s.name, 1, null, '', { kind: 'Sound' }));
     }
     $('#tree').replaceChildren(...rows);
   }
@@ -165,7 +184,7 @@ export function initUI(studio) {
   });
   $$('.play').forEach((b) => b.onclick = () => {
     const on = studio.togglePlay();
-    $$('.play').forEach((x) => { x.textContent = on ? '■ Stop' : '▶ Play'; x.classList.toggle('on', on); });
+    $$('.play').forEach((x) => { x.querySelector('span').textContent = on ? 'Stop' : 'Play'; x.classList.toggle('on', on); });
   });
   $$('.tab').forEach((t) => t.onclick = () => {
     $$('.tab').forEach((x) => x.classList.toggle('on', x === t));
@@ -246,8 +265,10 @@ export function initUI(studio) {
   });
   $$('[data-new]').forEach((b) => b.onclick = () => {
     studio.newPlace(b.dataset.new);
+    $('#placeName').textContent = `${b.dataset.new === 'obby' ? 'Obby' : 'Baseplate'} - Robi Studio`;
     $('#home').hidden = true;
   });
+  $('#outputBtn').onclick = () => { $('#output').hidden = !$('#output').hidden; };
   $('#resolution').onchange = (e) => studio.setResolution(+e.target.value);
   for (const [id, dir] of [['#up', 1], ['#down', -1]]) {
     $(id).onpointerdown = (e) => { e.target.setPointerCapture(e.pointerId); studio.setLift(dir); };

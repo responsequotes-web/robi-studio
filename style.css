@@ -87,3 +87,42 @@ button.on,.primary{background:var(--accent)}
   #viewport:has(#toolbox.open) #stickMove{left:304px}
   #viewport:has(#explorer.open,#props.open) #stickLook,#viewport:has(#explorer.open,#props.open) #fly{right:304px}
 }
+
+/* Roblox Studio look */
+:root{--accent:#335fff}
+body{background:#111216}
+#top{background:#111216;padding:2px 4px;gap:2px;border-bottom:1px solid #2a2b30}
+#top button{min-height:32px;border-radius:4px;font-size:12px}
+#placeName{margin:auto 8px;color:#888;font-size:11px;white-space:nowrap}
+#ribbon{background:#1b1c21;border-bottom:1px solid #2a2b30}
+.page{gap:2px;padding:4px}
+.page button,.page select,.page .pill{background:transparent;border-radius:4px;font-size:12px}
+.page button.big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;height:52px;padding:2px 6px;font-size:10px}
+.page button.big svg{width:24px;height:24px}
+.page button.on{background:#335fff55;outline:1px solid #335fff}
+.page .sep{width:1px;height:40px;background:#33353b;margin:0 4px}
+.page select{background:#25262c}
+.drawer{background:#1b1c21;border-inline:1px solid #2a2b30;padding:0 6px 8px}
+.drawer h3{position:sticky;top:0;background:#1b1c21;border-bottom:1px solid #2a2b30;margin:0 -6px 6px;padding:2px 8px;font-size:12px;z-index:1}
+.drawer h3 .close{background:none;min-height:30px}
+.drawer input,.drawer select,.drawer .row button{background:#111216;border:1px solid #33353b;border-radius:4px;min-height:32px;font-size:12px}
+.drawer input[type=color]{padding:2px}
+.node{display:flex;align-items:center;gap:5px;min-height:30px;border-radius:2px;font-size:12px;white-space:nowrap}
+.node.sel{background:#335fff66;outline:0}
+.arrow{width:14px;flex:none;text-align:center;color:#999}
+.ico{width:12px;height:12px;flex:none;border-radius:2px;background:#9aa0aa}
+.ico.Workspace,.ico.Players{background:#4da3ff;border-radius:50%}
+.ico.Camera{background:#c9ccd3}
+.ico.Lighting{background:#ffd34d;border-radius:50%}
+.ico.MeshPart{background:#5fd07a}
+.ico.SpawnLocation{background:#4da3ff}
+.ico.ReplicatedStorage,.ico.ReplicatedFirst{background:#7b8cff}
+.ico.ServerScriptService,.ico.ServerStorage{background:#3fc5a0}
+.ico.StarterGui,.ico.StarterPack,.ico.StarterPlayer{background:#f0a35a}
+.ico.Teams,.ico.MaterialService{background:#e06c75}
+.ico.Sound,.ico.SoundService,.ico.TextChatService{background:#49b6d6;border-radius:50%}
+.sec{color:#e6e6e6;background:#25262c;margin:8px -6px 4px;padding:4px 8px;font-size:12px}
+#output{height:110px;overflow:auto;background:#1b1c21;border-top:1px solid #2a2b30;flex:none;font:11px ui-monospace,monospace}
+#output h3{position:sticky;top:0;background:#1b1c21;font:600 12px system-ui;padding:3px 8px;border-bottom:1px solid #2a2b30}
+#outputLog{padding:4px 8px}
+#status{background:#111216;border-top:1px solid #2a2b30}
